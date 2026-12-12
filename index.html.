@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>SYUKURILAH BACAANMU — Pembaca PDF</title>
+<meta name="description" content="Baca buku digital dengan nyaman. Sesuaikan tampilan PDF, zoom, dan pilih cara membaca favoritmu.">
+<style>
+:root{--bg:#f2f5f9;--panel:#fff;--text:#172033;--muted:#687386;--line:#e2e8f0;--accent:#2563eb;--accent2:#1d4ed8;--reader:#dce3ec;--shadow:0 8px 28px rgba(20,35,60,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;transition:background .2s,color .2s}
+body.dark{--bg:#0b1220;--panel:#111c2e;--text:#edf3ff;--muted:#9aa9bf;--line:#26354b;--accent:#6ea2ff;--accent2:#8bb4ff;--reader:#182438;--shadow:0 8px 28px rgba(0,0,0,.22)}
+button,select,input{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.top{max-width:1200px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#14b8a6);display:grid;place-items:center;color:white;font-size:22px;flex:none}
+.brand h1{font-size:16px;line-height:1.2;margin:0;letter-spacing:.2px}.brand p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.top-actions{display:flex;gap:8px}.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px}.iconbtn{width:40px;height:40px;padding:0;font-size:17px}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1200px;margin:18px auto;padding:0 14px 35px}
+.welcome{background:linear-gradient(120deg,#13233c,#1d4773 60%,#167c78);color:white;border-radius:18px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.welcome h2{font-size:clamp(20px,4vw,28px);margin:0 0 7px}.welcome p{margin:0;color:#dbeafe;font-size:14px;line-height:1.5}.welcome .quote{font-weight:650;color:#fff;margin-top:10px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:15px}
+.panel h3{font-size:14px;margin:0 0 12px}.side{display:flex;flex-direction:column;gap:12px}
+.upload{border:2px dashed var(--line);border-radius:13px;padding:18px 12px;text-align:center;background:var(--bg)}.upload strong{display:block;font-size:14px;margin:7px 0}.upload small{display:block;color:var(--muted);line-height:1.45}
+.upload.drag{border-color:var(--accent);background:rgba(37,99,235,.08)}
+.file-name{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:9px}
+.control{margin:11px 0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;margin-bottom:6px}.control select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;padding:10px}
+.range-row{display:flex;align-items:center;gap:9px}.range-row input{width:100%;accent-color:var(--accent)}.range-row output{font-size:12px;color:var(--muted);min-width:42px;text-align:right}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}.btnrow .btn{flex:1;min-width:70px;font-size:12px;padding:9px 8px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.toolgroup button{padding:8px 10px}.pagecount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.reader{min-height:460px;height:min(72vh,850px);background:var(--reader);border:1px solid var(--line);border-radius:16px;overflow:auto;position:relative;padding:18px;scroll-behavior:smooth}
+.reader.empty{display:grid;place-items:center}.empty-state{text-align:center;max-width:300px;color:var(--muted)}.empty-state .book{font-size:54px;margin-bottom:8px}.empty-state h3{color:var(--text);margin:0 0 6px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:16px;min-height:100%}.pages.reverse{flex-direction:column-reverse}
+.page{background:white;box-shadow:0 4px 18px rgba(0,0,0,.16);position:relative;max-width:100%;margin:0 auto;transform:rotate(var(--tilt,0deg));transform-origin:center center}
+.page canvas{display:block;max-width:100%;height:auto}
+.flip-stage{height:100%;display:flex;align-items:center;justify-content:center;perspective:1200px}.flip-page{max-height:100%;max-width:100%;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.22);transition:transform .22s ease;transform:rotate(var(--tilt,0deg));transform-origin:center center}.flip-page.turn{transform:rotateY(-9deg) rotate(var(--tilt,0deg))}
+.flip-page canvas{display:block;max-width:100%;max-height:calc(72vh - 90px);width:auto;height:auto}
+.reader.flipmode{padding:12px}.reader.flipmode .flip-stage{min-height:420px}
+.progress{height:4px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.adbox{margin-top:14px;border:1px dashed var(--line);border-radius:12px;min-height:66px;display:grid;place-items:center;color:var(--muted);font-size:11px;background:var(--panel)}
+.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}.privacy{font-size:11px;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .settings{grid-column:1/-1}.reader{height:65vh;min-height:380px}.welcome{padding:18px}}
+@media(max-width:480px){main{padding:0 9px 24px;margin-top:10px}.top{padding:9px 11px}.brand h1{font-size:13px}.brand p{font-size:10px}.logo{width:38px;height:38px}.side{display:flex}.panel{padding:12px}.reader{height:62vh;padding:10px}.toolbar{gap:6px}.toolgroup button{padding:7px 8px;font-size:12px}.welcome{border-radius:14px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="brand"><div class="logo">📖</div><div><h1>SYUKURILAH BACAANMU</h1><p>Temukan ilmu, buka peluang hidupmu</p></div></div>
+ <div class="top-actions"><button class="iconbtn" id="themeBtn" title="Ganti tema" aria-label="Ganti tema">☾</button><button class="iconbtn" id="fullBtn" title="Layar penuh" aria-label="Layar penuh">⛶</button></div>
+</div></header>
+<main>
+ <section class="welcome"><h2>Selamat datang di ruang bacamu.</h2><p>Baca buku digital dengan tampilan yang bisa disesuaikan dengan perangkat dan kenyamananmu.</p><p class="quote">“Syukurilah bacaanmu, karena itu bisa jadi mengubah hidupmu.”</p></section>
+ <div class="layout">
+  <aside class="side">
+   <section class="panel">
+    <h3>📂 Buka buku PDF</h3>
+    <div class="upload" id="dropArea"><div style="font-size:30px">📄</div><strong>Pilih file PDF milikmu</strong><small>Ketuk tombol di bawah atau seret file ke area ini. File tetap diproses di perangkatmu.</small><div style="margin-top:12px"><button class="btn primary" id="chooseBtn">Pilih PDF</button><input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden"></div><div class="file-name" id="fileName">Belum ada file dipilih</div></div>
+    <div class="status" id="status">Silakan pilih dokumen PDF untuk mulai membaca.</div>
+   </section>
+   <section class="panel settings">
+    <h3>⚙️ Atur kenyamanan membaca</h3>
+    <div class="control"><label for="mode">Model membaca</label><select id="mode"><option value="flip">Flip Book — satu halaman</option><option value="down">Scroll ke bawah</option><option value="up">Scroll ke atas</option></select></div>
+    <div class="control"><label for="fit">Penyesuaian halaman</label><select id="fit"><option value="width">Sesuaikan lebar layar</option><option value="page">Tampilkan seluruh halaman</option><option value="original">Ukuran asli (100%)</option></select></div>
+    <div class="control"><label for="rotation">Orientasi halaman</label><select id="rotation"><option value="0">Otomatis / normal</option><option value="90">Putar 90°</option><option value="180">Putar 180°</option><option value="270">Putar 270°</option></select></div>
+    <div class="control"><label for="tilt">Luruskan tampilan <output id="tiltVal">0°</output></label><div class="range-row"><input id="tilt" type="range" min="-5" max="5" step=".5" value="0"></div></div>
+    <div class="control"><label for="zoom">Zoom <output id="zoomVal">100%</output></label><div class="range-row"><input id="zoom" type="range" min="50" max="250" step="10" value="100"></div></div>
+    <div class="btnrow"><button class="btn" id="zoomOut">− Zoom</button><button class="btn" id="zoomIn">+ Zoom</button><button class="btn" id="resetView">Atur ulang</button></div>
+   </section>
+  </aside>
+  <section class="panel">
+   <div class="toolbar">
+    <div class="toolgroup"><button class="btn" id="prevBtn" disabled>← Sebelumnya</button><button class="btn" id="nextBtn" disabled>Berikutnya →</button></div>
+    <div class="toolgroup"><span class="pagecount" id="pageCount">Halaman 0 / 0</span></div>
+   </div>
+   <div class="reader empty" id="reader"><div class="empty-state"><div class="book">📚</div><h3>Buku siap dibaca</h3><p>Pilih file PDF untuk menampilkan halaman bukumu di sini.</p></div></div>
+   <div class="progress"><span id="progressBar"></span></div>
+   <div class="adbox">Ruang iklan — dapat diisi setelah akun dan situs disetujui penyedia iklan.</div>
+   <p class="privacy">Privasi: dokumen PDF dibuka dan dirender langsung di browser. Website ini tidak mengirim file PDF ke server.</p>
+  </section>
+ </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const els = {file:$('fileInput'),drop:$('dropArea'),choose:$('chooseBtn'),reader:$('reader'),status:$('status'),name:$('fileName'),mode:$('mode'),fit:$('fit'),rotation:$('rotation'),tilt:$('tilt'),tiltVal:$('tiltVal'),zoom:$('zoom'),zoomVal:$('zoomVal'),count:$('pageCount'),prev:$('prevBtn'),next:$('nextBtn'),progress:$('progressBar')};
+ let pdf=null, current=1, total=0, zoom=100, pages=[], renderToken=0, currentFileUrl=null;
+ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ function setStatus(msg){els.status.textContent=msg}
+ function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+ function rotation(){return Number(els.rotation.value)||0}
+ function tilt(){return Number(els.tilt.value)||0}
+ function fitScale(viewport, container){
+   const availableW=Math.max(180,container.clientWidth-36), availableH=Math.max(240,container.clientHeight-36);
+   if(els.fit.value==='original') return 1;
+   if(els.fit.value==='page') return Math.min(availableW/viewport.width,availableH/viewport.height,1.8);
+   return Math.min(availableW/viewport.width,2.5);
+ }
+ function setPageStatus(){
+   els.count.textContent=`Halaman ${current} / ${total}`;
+   els.prev.disabled=!pdf||current<=1; els.next.disabled=!pdf||current>=total;
+   els.progress.style.width=total?`${current/total*100}%`:'0%';
+ }
+ async function getPageCanvas(pageNo, target, token){
+   const page=await pdf.getPage(pageNo); if(token!==renderToken)return;
+   const vp0=page.getViewport({scale:1,rotation:rotation()});
+   const scale=fitScale(vp0,els.reader)*(zoom/100);
+   const vp=page.getViewport({scale,rotation:rotation()});
+   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+   const dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.floor(vp.width*dpr);canvas.height=Math.floor(vp.height*dpr);
+   canvas.style.width=`${vp.width}px`;canvas.style.height=`${vp.height}px`;
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   await page.render({canvasContext:ctx,viewport:vp}).promise;
+   if(token!==renderToken)return;
+   target.replaceChildren(canvas);
+   target.style.width=`${vp.width}px`;target.style.height=`${vp.height}px`;
+   target.style.setProperty('--tilt',`${tilt()}deg`);
+   target.dataset.page=pageNo;
+ }
+ async function renderFlip(){
+   const token=++renderToken; els.reader.className='reader flipmode';els.reader.replaceChildren();
+   const stage=document.createElement('div');stage.className='flip-stage';
+   const sheet=document.createElement('div');sheet.className='flip-page';sheet.style.setProperty('--tilt',`${tilt()}deg`);
+   stage.append(sheet);els.reader.append(stage);
+   try{await getPageCanvas(current,sheet,token);setPageStatus()}catch(e){setStatus('Halaman gagal ditampilkan. Coba muat ulang PDF.')}
+ }
+ async function renderScroll(){
+   const token=++renderToken; els.reader.className='reader';els.reader.replaceChildren();
+   const wrap=document.createElement('div');wrap.className='pages'+(els.mode.value==='up'?' reverse':'');els.reader.append(wrap);
+   // Create page placeholders first; render each page in order to keep memory use manageable.
+   const holders=[];
+   for(let i=1;i<=total;i++){const h=document.createElement('div');h.className='page';h.dataset.page=i;h.textContent='Memuat halaman '+i+'…';h.style.minHeight='220px';h.style.width='min(100%,600px)';wrap.append(h);holders.push(h)}
+   let index=0;
+   async function renderBatch(){
+     while(index<total && token===renderToken){
+       const h=holders[index];h.textContent='';
+       try{await getPageCanvas(index+1,h,token)}catch(e){h.textContent='Halaman '+(index+1)+' tidak dapat dirender.'}
+       index++;
+       if(index%2===0) await new Promise(r=>setTimeout(r,0));
+     }
+   }
+   renderBatch();
+   const target=holders[current-1]; if(target) setTimeout(()=>{if(token===renderToken)target.scrollIntoView({block:'start',behavior:'auto'})},150);
+   setPageStatus();
+ }
+ function render(){if(!pdf)return; if(els.mode.value==='flip')renderFlip();else renderScroll()}
+ async function openFile(file){
+   if(!file)return;
+   if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){setStatus('File harus berformat PDF.');return}
+   if(!window.pdfjsLib){setStatus('Library PDF gagal dimuat. Periksa koneksi internet lalu muat ulang.');return}
+   try{
+     setStatus('Membuka PDF…');els.name.textContent=file.name;
+     const data=await file.arrayBuffer();
+     const task=pdfjsLib.getDocument({data});
+     pdf=await task.promise;total=pdf.numPages;current=1;
+     els.reader.classList.remove('empty');
+     setStatus(`Berhasil membuka ${file.name} • ${total} halaman`);
+     render();
+   }catch(err){console.error(err);pdf=null;total=0;setStatus('PDF tidak dapat dibuka. Pastikan file tidak rusak atau terkunci.')}
+ }
+ els.choose.addEventListener('click',()=>els.file.click());
+ els.file.addEventListener('change',e=>openFile(e.target.files[0]));
+ ['dragenter','dragover'].forEach(ev=>els.drop.addEventListener(ev,e=>{e.preventDefault();els.drop.classList.add('drag')}));
+ ['dragleave','drop'].forEach(ev=>els.drop.addEventListener(ev,e=>{e.preventDefault();els.drop.classList.remove('drag')}));
+ els.drop.addEventListener('drop',e=>openFile(e.dataTransfer.files[0]));
+ els.prev.addEventListener('click',()=>{if(!pdf)return;current=clamp(current-1,1,total);render()});
+ els.next.addEventListener('click',()=>{if(!pdf)return;current=clamp(current+1,1,total);render()});
+ els.mode.addEventListener('change',render);
+ [els.fit,els.rotation,els.tilt,els.zoom].forEach(el=>el.addEventListener('input',()=>{
+   zoom=Number(els.zoom.value);els.zoomVal.textContent=zoom+'%';els.tiltVal.textContent=tilt()+'°';render();
+ }));
+ function changeZoom(delta){zoom=clamp(zoom+delta,50,250);els.zoom.value=zoom;els.zoomVal.textContent=zoom+'%';render()}
+ $('zoomIn').addEventListener('click',()=>changeZoom(10));$('zoomOut').addEventListener('click',()=>changeZoom(-10));
+ $('resetView').addEventListener('click',()=>{zoom=100;els.zoom.value=100;els.fit.value='width';els.rotation.value='0';els.tilt.value=0;els.zoomVal.textContent='100%';els.tiltVal.textContent='0°';render()});
+ $('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'});
+ $('fullBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){if(els.mode.value==='flip')els.next.click();else{current=clamp(current+1,1,total);render()}}if(e.key==='ArrowLeft'||e.key==='PageUp'){if(els.mode.value==='flip')els.prev.click();else{current=clamp(current-1,1,total);render()}}});
+ const observer=new ResizeObserver(()=>{if(pdf)render()});observer.observe(els.reader);
+})();
+</script>
+</body>
+</html>
